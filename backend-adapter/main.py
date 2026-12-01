@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field, HttpUrl
 
 UPSTREAM = os.getenv("UPSTREAM_AUTOCLIP_URL", "http://127.0.0.1:8000").rstrip("/")
+PUBLIC_UPSTREAM = os.getenv("PUBLIC_AUTOCLIP_URL", UPSTREAM).rstrip("/")
 TIMEOUT = float(os.getenv("UPSTREAM_TIMEOUT_SECONDS", "45"))
 app = FastAPI(title="AutoClip Mobile Bridge", version="0.1.0")
 
@@ -141,7 +142,7 @@ async def get_job(job_id: str) -> dict[str, Any]:
             "title": item.get("title") or "AutoClip",
             "start_time": item.get("start_time"),
             "end_time": item.get("end_time"),
-            "download_url": f"{UPSTREAM}/api/v1/files/clips/{quote(clip_id, safe='')}/download",
+            "download_url": f"{PUBLIC_UPSTREAM}/api/v1/files/clips/{quote(clip_id, safe='')}/download",
         })
 
     if project_status == "completed":
