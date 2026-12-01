@@ -1,0 +1,36 @@
+name: Test AutoClip Backend Bridge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend-adapter/**"
+      - ".github/workflows/test-backend-adapter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install bridge dependencies
+        run: pip install -r backend-adapter/requirements.txt
+      - name: Compile Python sources
+        run: python -m compileall -q backend-adapter
+      - name: Import FastAPI application and verify routes
+        working-directory: backend-adapter
+        run: |
+          python - <<'PY'
+          from main import app
+          paths = {route.path for route in app.routes}
+          assert "/api/jobs" in paths
+          assert "/api/jobs/{job_id}" in paths
+          assert "/health" in paths
+          print("Bridge import and route checks passed.")
+          PY
